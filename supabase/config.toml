@@ -1,0 +1,25 @@
+# Supabase CLI 설정 (supabase link / supabase db push 에 사용)
+project_id = "rentcar-app"
+
+[api]
+# ops, app 스키마는 절대 노출하지 않음 (최고마스터 데이터는 Edge Function만)
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "http://localhost:3000"
+enable_signup = true
+minimum_password_length = 8
+
+[auth.email]
+# 휴대폰 번호를 {번호}@phone.carrent.local 형식 이메일로 쓰므로 확인 메일을 보내지 않음
+enable_signup = true
+enable_confirmations = false
+
+[auth.mfa.totp]
+# 최고마스터 2단계 인증 (무료)
+enroll_enabled = true
+verify_enabled = true
