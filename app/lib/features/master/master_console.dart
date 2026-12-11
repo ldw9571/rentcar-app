@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/auth.dart';
-import '../../core/theme.dart';
+import 'master_pages.dart';
 
 /// 마스터 웹 · 판매 조직 운영 (메뉴 골격). 수수료·공개 설정·수익 메뉴는 존재하지 않음
 class MasterConsole extends StatefulWidget {
@@ -24,6 +24,21 @@ class _MasterConsoleState extends State<MasterConsole> {
     (Icons.label_outline, '구분값'),
     (Icons.history, '감사 로그'),
   ];
+
+  Widget _page() {
+    final org = widget.profile.orgId!;
+    return switch (_i) {
+      0 => const MasterSummaryPage(),
+      1 => const MasterSellersPage(),
+      2 => const MasterApprovalPage(),
+      3 => MasterTeamsPage(orgId: org),
+      4 => MasterPresetsPage(orgId: org),
+      5 => const MasterReportPage(),
+      6 => const MasterDocCleanupPage(),
+      7 => MasterDocTypesPage(orgId: org),
+      _ => const MasterAuditPage(),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,12 +70,8 @@ class _MasterConsoleState extends State<MasterConsole> {
           Expanded(
             child: Scaffold(
               appBar: AppBar(title: Text(_menus[_i].$2)),
-              body: const Center(
-                child: Text(
-                  '마스터·최고마스터 웹 마일스톤에서 채웁니다',
-                  style: TextStyle(color: AppColors.textMuted),
-                ),
-              ),
+              backgroundColor: const Color(0xFFF8F9FB),
+              body: _page(),
             ),
           ),
         ],

@@ -65,6 +65,31 @@ class Api {
     return j;
   }
 
+  /// CSV 응답을 받아 브라우저로 내려받기 (report-export)
+  static Future<void> downloadCsv(
+    String name,
+    Map<String, dynamic> body,
+    String filename,
+  ) async {
+    final res = await http.post(
+      _fn(name),
+      headers: {..._headers(), 'Content-Type': 'application/json'},
+      body: jsonEncode(body),
+    );
+    if (res.statusCode >= 400) {
+      final j = jsonDecode(res.body) as Map<String, dynamic>;
+      throw Exception(
+        j['error'] == 'DOWNLOAD_NOT_ALLOWED' ? '다운로드가 허용되지 않았습니다' : j['error'],
+      );
+    }
+    final uri = Uri.dataFromString(
+      utf8.decode(res.bodyBytes),
+      mimeType: 'text/csv',
+      encoding: utf8,
+    );
+    await launchUrl(uri, webOnlyWindowName: filename);
+  }
+
   /// 비공개 버킷 파일을 10분짜리 서명 URL로 열기 (삭제된 서류는 서버가 URL을 만들지 않음)
   static Future<void> openPrivateFile(String bucket, String path) async {
     final url = await sb.storage.from(bucket).createSignedUrl(path, 600);

@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/auth.dart';
 import '../../core/theme.dart';
+import 'super_pages.dart';
 
 /// 최고마스터: JWT app_metadata.is_super + 2단계 인증(aal2) 필수.
 /// 데이터는 admin-* Edge Function만 호출 (ops 스키마는 API에 노출되지 않음).
@@ -15,24 +16,60 @@ class SuperGate extends StatefulWidget {
 class _SuperGateState extends State<SuperGate> {
   final _code = TextEditingController();
   String? _error;
+  String? _factorId;
+  String? _enrollSecret;
+  String? _enrollUri;
+
+  @override
+  void initState() {
+    super.initState();
+    _prepare();
+  }
+
+  /// OTP가 없으면 처음 한 번 등록 (Google Authenticator 등에 비밀키 입력)
+  Future<void> _prepare() async {
+    if (!_isSuper) return;
+    final factors = await sb.auth.mfa.listFactors();
+    final verified = factors.totp
+        .where((f) => f.status == FactorStatus.verified)
+        .firstOrNull;
+    if (verified != null) {
+      setState(() => _factorId = verified.id);
+      return;
+    }
+    // 끝나지 않은 등록은 지우고 새로
+    for (final f in factors.all.where(
+      (f) => f.status == FactorStatus.unverified,
+    )) {
+      await sb.auth.mfa.unenroll(f.id);
+    }
+    final r = await sb.auth.mfa.enroll(
+      factorType: FactorType.totp,
+      issuer: '장기렌트 운영 콘솔',
+    );
+    setState(() {
+      _factorId = r.id;
+      _enrollSecret = r.totp?.secret;
+      _enrollUri = r.totp?.uri;
+    });
+  }
 
   bool get _isSuper => sb.auth.currentUser?.appMetadata['is_super'] == true;
 
   Future<void> _verify() async {
+    final id = _factorId;
+    if (id == null) return;
     try {
-      final factors = await sb.auth.mfa.listFactors();
-      final totp = factors.totp.firstOrNull;
-      if (totp == null) {
-        setState(() => _error = '등록된 OTP가 없습니다. 초기 설정 문서를 참고해 등록하세요');
-        return;
-      }
-      final ch = await sb.auth.mfa.challenge(factorId: totp.id);
+      final ch = await sb.auth.mfa.challenge(factorId: id);
       await sb.auth.mfa.verify(
-        factorId: totp.id,
+        factorId: id,
         challengeId: ch.id,
         code: _code.text.trim(),
       );
-      setState(() {});
+      setState(() {
+        _enrollSecret = null;
+        _enrollUri = null;
+      });
     } catch (e) {
       setState(() => _error = 'OTP 코드가 맞지 않습니다');
     }
@@ -72,10 +109,31 @@ class _SuperGateState extends State<SuperGate> {
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'OTP 앱의 6자리 코드를 입력하세요',
-                  style: TextStyle(color: AppColors.textMuted),
+                Text(
+                  _enrollSecret == null
+                      ? 'OTP 앱의 6자리 코드를 입력하세요'
+                      : '처음 한 번 OTP를 등록합니다. Google Authenticator 같은 OTP 앱에서 "설정 키 입력"을 고르고 아래 키를 넣은 뒤, 앱에 나온 6자리 코드를 입력하세요.',
+                  style: const TextStyle(color: AppColors.textMuted),
                 ),
+                if (_enrollSecret != null) ...[
+                  const SizedBox(height: 12),
+                  SelectableText(
+                    _enrollSecret!,
+                    style: const TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (_enrollUri != null)
+                    SelectableText(
+                      _enrollUri!,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                ],
                 const SizedBox(height: 16),
                 TextField(
                   controller: _code,
@@ -140,12 +198,14 @@ class _SuperConsoleState extends State<SuperConsole> {
         Expanded(
           child: Scaffold(
             appBar: AppBar(title: Text(_menus[_i].$2)),
-            body: const Center(
-              child: Text(
-                'admin-* Edge Function 연결은 관리 콘솔 마일스톤에서',
-                style: TextStyle(color: AppColors.textMuted),
-              ),
-            ),
+            backgroundColor: const Color(0xFFF8F9FB),
+            body: switch (_i) {
+              0 => const SuperDashboardPage(),
+              1 => const SuperPolicyPage(),
+              2 => const SuperOrgPage(),
+              3 => const SuperRevenuePage(),
+              _ => const SuperSettingsPage(),
+            },
           ),
         ),
       ],
