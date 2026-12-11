@@ -25,9 +25,15 @@ class _SignupPageState extends State<SignupPage> {
   Future<void> _checkCode() async {
     if (_code.text.trim().isEmpty) return;
     final r = await AuthService.checkInvite(_code.text);
-    setState(() => _inviteInfo = r.valid
-        ? '${r.orgName ?? ''} ${r.kind == 'seller' ? '판매자' : r.kind == 'master' ? '마스터' : '고객'} 초대코드 확인됨'
-        : '초대코드가 없거나 만료되었습니다');
+    setState(
+      () => _inviteInfo = r.valid
+          ? '${r.orgName ?? ''} ${r.kind == 'seller'
+                ? '판매자'
+                : r.kind == 'master'
+                ? '마스터'
+                : '고객'} 초대코드 확인됨'
+          : '초대코드가 없거나 만료되었습니다',
+    );
   }
 
   Future<void> _submit() async {
@@ -44,7 +50,12 @@ class _SignupPageState extends State<SignupPage> {
       _error = null;
     });
     try {
-      await AuthService.signUp(phone: _phone.text, password: _pw.text, name: _name.text, inviteCode: _code.text);
+      await AuthService.signUp(
+        phone: _phone.text,
+        password: _pw.text,
+        name: _name.text,
+        inviteCode: _code.text,
+      );
       if (mounted) Navigator.of(context).maybePop();
     } catch (e) {
       setState(() => _error = friendlyError(e));
@@ -60,27 +71,46 @@ class _SignupPageState extends State<SignupPage> {
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          TextField(controller: _name, decoration: const InputDecoration(labelText: '이름')),
+          TextField(
+            controller: _name,
+            decoration: const InputDecoration(labelText: '이름'),
+          ),
           const SizedBox(height: 12),
           TextField(
             controller: _phone,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: '휴대폰 번호', hintText: '010-0000-0000'),
+            decoration: const InputDecoration(
+              labelText: '휴대폰 번호',
+              hintText: '010-0000-0000',
+            ),
           ),
           const SizedBox(height: 12),
-          TextField(controller: _pw, obscureText: true, decoration: const InputDecoration(labelText: '비밀번호 (8자 이상)')),
+          TextField(
+            controller: _pw,
+            obscureText: true,
+            decoration: const InputDecoration(labelText: '비밀번호 (8자 이상)'),
+          ),
           const SizedBox(height: 12),
           TextField(
             controller: _code,
             decoration: InputDecoration(
               labelText: '초대코드 (있으면 입력)',
-              suffixIcon: TextButton(onPressed: _checkCode, child: const Text('확인')),
+              suffixIcon: TextButton(
+                onPressed: _checkCode,
+                child: const Text('확인'),
+              ),
             ),
           ),
           if (_inviteInfo != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(_inviteInfo!, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+              child: Text(
+                _inviteInfo!,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textMuted,
+                ),
+              ),
             ),
           const SizedBox(height: 12),
           CheckboxListTile(
@@ -88,11 +118,18 @@ class _SignupPageState extends State<SignupPage> {
             onChanged: (v) => setState(() => _agree = v ?? false),
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
-            title: const Text('이용약관, 개인정보 처리방침(위탁: Supabase)에 동의합니다', style: TextStyle(fontSize: 13)),
+            title: const Text(
+              '이용약관, 개인정보 처리방침(위탁: Supabase)에 동의합니다',
+              style: TextStyle(fontSize: 13),
+            ),
           ),
-          if (_error != null) Text(_error!, style: const TextStyle(color: AppColors.red)),
+          if (_error != null)
+            Text(_error!, style: const TextStyle(color: AppColors.red)),
           const SizedBox(height: 16),
-          FilledButton(onPressed: _busy ? null : _submit, child: Text(_busy ? '가입 중…' : '가입하기')),
+          FilledButton(
+            onPressed: _busy ? null : _submit,
+            child: Text(_busy ? '가입 중…' : '가입하기'),
+          ),
         ],
       ),
     );

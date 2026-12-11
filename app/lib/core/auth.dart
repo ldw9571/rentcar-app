@@ -9,7 +9,13 @@ SupabaseClient get sb => Supabase.instance.client;
 enum AppRole { user, seller, master, unknown }
 
 class Profile {
-  Profile({required this.userId, required this.role, required this.name, required this.phone, this.orgId});
+  Profile({
+    required this.userId,
+    required this.role,
+    required this.name,
+    required this.phone,
+    this.orgId,
+  });
   final String userId;
   final AppRole role;
   final String name;
@@ -17,36 +23,43 @@ class Profile {
   final String? orgId;
 
   factory Profile.fromJson(Map<String, dynamic> j) => Profile(
-        userId: j['user_id'] as String,
-        role: switch (j['role']) {
-          'user' => AppRole.user,
-          'seller' => AppRole.seller,
-          'master' => AppRole.master,
-          _ => AppRole.unknown,
-        },
-        name: (j['name'] ?? '') as String,
-        phone: (j['phone'] ?? '') as String,
-        orgId: j['org_id'] as String?,
-      );
+    userId: j['user_id'] as String,
+    role: switch (j['role']) {
+      'user' => AppRole.user,
+      'seller' => AppRole.seller,
+      'master' => AppRole.master,
+      _ => AppRole.unknown,
+    },
+    name: (j['name'] ?? '') as String,
+    phone: (j['phone'] ?? '') as String,
+    orgId: j['org_id'] as String?,
+  );
 }
 
 /// 로그인 상태 스트림
-final authStateProvider = StreamProvider<AuthState>((ref) => sb.auth.onAuthStateChange);
+final authStateProvider = StreamProvider<AuthState>(
+  (ref) => sb.auth.onAuthStateChange,
+);
 
 /// 내 프로필 (SUPER MASTER는 profiles가 없으므로 null)
 final profileProvider = FutureProvider<Profile?>((ref) async {
   ref.watch(authStateProvider);
   final uid = sb.auth.currentUser?.id;
   if (uid == null) return null;
-  final row = await sb.from('profiles').select().eq('user_id', uid).maybeSingle();
+  final row = await sb
+      .from('profiles')
+      .select()
+      .eq('user_id', uid)
+      .maybeSingle();
   return row == null ? null : Profile.fromJson(row);
 });
 
 class AuthService {
-  static String phoneToEmail(String phone) => '${normalizePhone(phone)}@${AppConfig.phoneEmailDomain}';
+  static String phoneToEmail(String phone) =>
+      '${normalizePhone(phone)}@${AppConfig.phoneEmailDomain}';
 
-  static Future<void> signIn(String phone, String password) =>
-      sb.auth.signInWithPassword(email: phoneToEmail(phone), password: password);
+  static Future<void> signIn(String phone, String password) => sb.auth
+      .signInWithPassword(email: phoneToEmail(phone), password: password);
 
   /// 가입. 초대코드가 있으면 서버 트리거가 역할·조직을 배정합니다.
   static Future<void> signUp({
@@ -54,21 +67,29 @@ class AuthService {
     required String password,
     required String name,
     String? inviteCode,
-  }) =>
-      sb.auth.signUp(
-        email: phoneToEmail(phone),
-        password: password,
-        data: {
-          'name': name,
-          'phone': normalizePhone(phone),
-          if (inviteCode != null && inviteCode.trim().isNotEmpty) 'invite_code': inviteCode.trim(),
-        },
-      );
+  }) => sb.auth.signUp(
+    email: phoneToEmail(phone),
+    password: password,
+    data: {
+      'name': name,
+      'phone': normalizePhone(phone),
+      if (inviteCode != null && inviteCode.trim().isNotEmpty)
+        'invite_code': inviteCode.trim(),
+    },
+  );
 
-  static Future<({bool valid, String? kind, String? orgName})> checkInvite(String code) async {
-    final rows = await sb.rpc('validate_invite_code', params: {'p_code': code.trim()}) as List;
+  static Future<({bool valid, String? kind, String? orgName})> checkInvite(
+    String code,
+  ) async {
+    final rows =
+        await sb.rpc('validate_invite_code', params: {'p_code': code.trim()})
+            as List;
     final r = rows.first as Map<String, dynamic>;
-    return (valid: r['valid'] == true, kind: r['kind'] as String?, orgName: r['org_name'] as String?);
+    return (
+      valid: r['valid'] == true,
+      kind: r['kind'] as String?,
+      orgName: r['org_name'] as String?,
+    );
   }
 
   static Future<void> signOut() => sb.auth.signOut();

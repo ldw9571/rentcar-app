@@ -40,20 +40,30 @@ ThemeData buildTheme() {
     borderSide: const BorderSide(color: AppColors.border),
   );
   return base.copyWith(
-    textTheme: base.textTheme.apply(bodyColor: AppColors.text, displayColor: AppColors.text),
+    textTheme: base.textTheme.apply(
+      bodyColor: AppColors.text,
+      displayColor: AppColors.text,
+    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.bg,
       foregroundColor: AppColors.text,
       elevation: 0,
       scrolledUnderElevation: 0,
-      titleTextStyle: TextStyle(fontFamily: font, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.text),
+      titleTextStyle: TextStyle(
+        fontFamily: font,
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        color: AppColors.text,
+      ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.surface,
       border: border,
       enabledBorder: border,
-      focusedBorder: border.copyWith(borderSide: const BorderSide(color: AppColors.red, width: 1.4)),
+      focusedBorder: border.copyWith(
+        borderSide: const BorderSide(color: AppColors.red, width: 1.4),
+      ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       hintStyle: const TextStyle(color: AppColors.textMuted),
     ),
@@ -62,8 +72,14 @@ ThemeData buildTheme() {
         backgroundColor: AppColors.red,
         foregroundColor: Colors.white,
         minimumSize: const Size.fromHeight(52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.field)),
-        textStyle: const TextStyle(fontFamily: font, fontSize: 16, fontWeight: FontWeight.w600),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.field),
+        ),
+        textStyle: const TextStyle(
+          fontFamily: font,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -71,20 +87,33 @@ ThemeData buildTheme() {
         foregroundColor: AppColors.text,
         minimumSize: const Size.fromHeight(48),
         side: const BorderSide(color: AppColors.border),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.field)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.field),
+        ),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.bg,
       indicatorColor: AppColors.red.withValues(alpha: 0.08),
-      labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
-            fontFamily: font,
-            fontSize: 11,
-            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w400,
-            color: s.contains(WidgetState.selected) ? AppColors.red : AppColors.textMuted,
-          )),
-      iconTheme: WidgetStateProperty.resolveWith((s) =>
-          IconThemeData(color: s.contains(WidgetState.selected) ? AppColors.red : AppColors.textMuted)),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (s) => TextStyle(
+          fontFamily: font,
+          fontSize: 11,
+          fontWeight: s.contains(WidgetState.selected)
+              ? FontWeight.w600
+              : FontWeight.w400,
+          color: s.contains(WidgetState.selected)
+              ? AppColors.red
+              : AppColors.textMuted,
+        ),
+      ),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (s) => IconThemeData(
+          color: s.contains(WidgetState.selected)
+              ? AppColors.red
+              : AppColors.textMuted,
+        ),
+      ),
     ),
     dividerTheme: const DividerThemeData(color: AppColors.border, space: 1),
   );

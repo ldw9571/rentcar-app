@@ -27,7 +27,11 @@ class _SuperGateState extends State<SuperGate> {
         return;
       }
       final ch = await sb.auth.mfa.challenge(factorId: totp.id);
-      await sb.auth.mfa.verify(factorId: totp.id, challengeId: ch.id, code: _code.text.trim());
+      await sb.auth.mfa.verify(
+        factorId: totp.id,
+        challengeId: ch.id,
+        code: _code.text.trim(),
+      );
       setState(() {});
     } catch (e) {
       setState(() => _error = 'OTP 코드가 맞지 않습니다');
@@ -39,11 +43,17 @@ class _SuperGateState extends State<SuperGate> {
     if (!_isSuper) {
       return Scaffold(
         body: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('접근 권한이 없습니다'),
-            const SizedBox(height: 12),
-            TextButton(onPressed: AuthService.signOut, child: const Text('로그아웃')),
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('접근 권한이 없습니다'),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: AuthService.signOut,
+                child: const Text('로그아웃'),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -53,16 +63,37 @@ class _SuperGateState extends State<SuperGate> {
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 360),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Text('2단계 인증', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              const Text('OTP 앱의 6자리 코드를 입력하세요', style: TextStyle(color: AppColors.textMuted)),
-              const SizedBox(height: 16),
-              TextField(controller: _code, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'OTP 코드')),
-              if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: const TextStyle(color: AppColors.red))),
-              const SizedBox(height: 16),
-              FilledButton(onPressed: _verify, child: const Text('확인')),
-            ]),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  '2단계 인증',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'OTP 앱의 6자리 코드를 입력하세요',
+                  style: TextStyle(color: AppColors.textMuted),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _code,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'OTP 코드'),
+                ),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      _error!,
+                      style: const TextStyle(color: AppColors.red),
+                    ),
+                  ),
+                const SizedBox(height: 16),
+                FilledButton(onPressed: _verify, child: const Text('확인')),
+              ],
+            ),
           ),
         ),
       );
@@ -89,23 +120,35 @@ class _SuperConsoleState extends State<SuperConsole> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Row(children: [
-          NavigationRail(
-            extended: true,
-            selectedIndex: _i,
-            onDestinationSelected: (i) => setState(() => _i = i),
-            trailing: IconButton(onPressed: AuthService.signOut, icon: const Icon(Icons.logout), tooltip: '로그아웃'),
-            destinations: [for (final m in _menus) NavigationRailDestination(icon: Icon(m.$1), label: Text(m.$2))],
+    body: Row(
+      children: [
+        NavigationRail(
+          extended: true,
+          selectedIndex: _i,
+          onDestinationSelected: (i) => setState(() => _i = i),
+          trailing: IconButton(
+            onPressed: AuthService.signOut,
+            icon: const Icon(Icons.logout),
+            tooltip: '로그아웃',
           ),
-          const VerticalDivider(width: 1),
-          Expanded(
-            child: Scaffold(
-              appBar: AppBar(title: Text(_menus[_i].$2)),
-              body: const Center(
-                child: Text('admin-* Edge Function 연결은 관리 콘솔 마일스톤에서', style: TextStyle(color: AppColors.textMuted)),
+          destinations: [
+            for (final m in _menus)
+              NavigationRailDestination(icon: Icon(m.$1), label: Text(m.$2)),
+          ],
+        ),
+        const VerticalDivider(width: 1),
+        Expanded(
+          child: Scaffold(
+            appBar: AppBar(title: Text(_menus[_i].$2)),
+            body: const Center(
+              child: Text(
+                'admin-* Edge Function 연결은 관리 콘솔 마일스톤에서',
+                style: TextStyle(color: AppColors.textMuted),
               ),
             ),
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 }

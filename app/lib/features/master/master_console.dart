@@ -28,30 +28,43 @@ class _MasterConsoleState extends State<MasterConsole> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Row(children: [
-        NavigationRail(
-          extended: MediaQuery.sizeOf(context).width > 1100,
-          selectedIndex: _i,
-          onDestinationSelected: (i) => setState(() => _i = i),
-          leading: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Text(widget.profile.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+      body: Row(
+        children: [
+          NavigationRail(
+            extended: MediaQuery.sizeOf(context).width > 1100,
+            selectedIndex: _i,
+            onDestinationSelected: (i) => setState(() => _i = i),
+            leading: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Text(
+                widget.profile.name,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            trailing: IconButton(
+              onPressed: AuthService.signOut,
+              icon: const Icon(Icons.logout),
+              tooltip: '로그아웃',
+            ),
+            destinations: [
+              for (final m in _menus)
+                NavigationRailDestination(icon: Icon(m.$1), label: Text(m.$2)),
+            ],
           ),
-          trailing: IconButton(onPressed: AuthService.signOut, icon: const Icon(Icons.logout), tooltip: '로그아웃'),
-          destinations: [
-            for (final m in _menus) NavigationRailDestination(icon: Icon(m.$1), label: Text(m.$2)),
-          ],
-        ),
-        const VerticalDivider(width: 1),
-        Expanded(
-          child: Scaffold(
-            appBar: AppBar(title: Text(_menus[_i].$2)),
-            body: const Center(
-              child: Text('마스터·최고마스터 웹 마일스톤에서 채웁니다', style: TextStyle(color: AppColors.textMuted)),
+          const VerticalDivider(width: 1),
+          Expanded(
+            child: Scaffold(
+              appBar: AppBar(title: Text(_menus[_i].$2)),
+              body: const Center(
+                child: Text(
+                  '마스터·최고마스터 웹 마일스톤에서 채웁니다',
+                  style: TextStyle(color: AppColors.textMuted),
+                ),
+              ),
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }

@@ -23,7 +23,10 @@ enum AppFlavor { mobile, master, superadmin }
 Future<void> bootstrap(AppFlavor flavor) async {
   WidgetsFlutterBinding.ensureInitialized();
   if (AppConfig.isConfigured) {
-    await Supabase.initialize(url: AppConfig.supabaseUrl, publishableKey: AppConfig.supabaseKey);
+    await Supabase.initialize(
+      url: AppConfig.supabaseUrl,
+      publishableKey: AppConfig.supabaseKey,
+    );
   }
   runApp(ProviderScope(child: RentcarApp(flavor: flavor)));
 }
@@ -32,14 +35,22 @@ class RentcarApp extends StatelessWidget {
   RentcarApp({super.key, required this.flavor});
   final AppFlavor flavor;
 
-  late final GoRouter _router = GoRouter(routes: [
-    GoRoute(path: '/', builder: (_, _) => RoleGate(flavor: flavor)),
-    if (flavor == AppFlavor.mobile) ...[
-      GoRoute(path: '/signup', builder: (_, _) => const SignupPage()),
-      // 판매자 초대 링크: https://<도메인>/invite/<code> → 앱 딥링크
-      GoRoute(path: '/invite/:code', builder: (_, s) => SignupPage(initialCode: s.pathParameters['code'])),
+  late final GoRouter _router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) => RoleGate(flavor: flavor),
+      ),
+      if (flavor == AppFlavor.mobile) ...[
+        GoRoute(path: '/signup', builder: (_, _) => const SignupPage()),
+        // 판매자 초대 링크: https://<도메인>/invite/<code> → 앱 딥링크
+        GoRoute(
+          path: '/invite/:code',
+          builder: (_, s) => SignupPage(initialCode: s.pathParameters['code']),
+        ),
+      ],
     ],
-  ]);
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -71,15 +82,23 @@ class RoleGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!AppConfig.isConfigured) {
-      return const _Message('SUPABASE_URL / SUPABASE_KEY 를 --dart-define 으로 넣어 실행해 주세요');
+      return const _Message(
+        'SUPABASE_URL / SUPABASE_KEY 를 --dart-define 으로 넣어 실행해 주세요',
+      );
     }
     ref.watch(authStateProvider);
     final session = sb.auth.currentSession;
     if (session == null) {
       return switch (flavor) {
         AppFlavor.mobile => const LoginPage(),
-        AppFlavor.master => const LoginPage(title: '마스터 콘솔', allowSignup: false),
-        AppFlavor.superadmin => const LoginPage(title: '운영 콘솔', allowSignup: false),
+        AppFlavor.master => const LoginPage(
+          title: '마스터 콘솔',
+          allowSignup: false,
+        ),
+        AppFlavor.superadmin => const LoginPage(
+          title: '운영 콘솔',
+          allowSignup: false,
+        ),
       };
     }
 
@@ -87,14 +106,18 @@ class RoleGate extends ConsumerWidget {
 
     final profile = ref.watch(profileProvider);
     return profile.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => _Message(friendlyError(e), signOut: true),
       data: (p) {
         if (p == null) return const _Message('계정 정보를 찾을 수 없습니다', signOut: true);
         return switch ((flavor, p.role)) {
           (AppFlavor.mobile, AppRole.user) => const CustomerShell(),
           (AppFlavor.mobile, AppRole.seller) => const SellerShell(),
-          (AppFlavor.mobile, AppRole.master) => const _Message('마스터 계정은 마스터 웹에서 이용해 주세요', signOut: true),
+          (AppFlavor.mobile, AppRole.master) => const _Message(
+            '마스터 계정은 마스터 웹에서 이용해 주세요',
+            signOut: true,
+          ),
           (AppFlavor.master, AppRole.master) => MasterConsole(profile: p),
           _ => const _Message('이 화면을 쓸 권한이 없습니다', signOut: true),
         };
@@ -110,17 +133,30 @@ class _Message extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSub)),
-              if (signOut) ...[
-                const SizedBox(height: 16),
-                SizedBox(width: 200, child: OutlinedButton(onPressed: AuthService.signOut, child: const Text('로그아웃'))),
-              ],
-            ]),
-          ),
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.textSub),
+            ),
+            if (signOut) ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                width: 200,
+                child: OutlinedButton(
+                  onPressed: AuthService.signOut,
+                  child: const Text('로그아웃'),
+                ),
+              ),
+            ],
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }

@@ -10,9 +10,12 @@ class PlaceholderPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: Center(
-          child: Text(note ?? '준비 중인 화면입니다', style: const TextStyle(color: AppColors.textMuted)),
-        ),
-      );
+    appBar: AppBar(title: Text(title)),
+    body: Center(
+      child: Text(
+        note ?? '준비 중인 화면입니다',
+        style: const TextStyle(color: AppColors.textMuted),
+      ),
+    ),
+  );
 }
