@@ -1,0 +1,32 @@
+# main에 합쳐지면 DB 마이그레이션과 Edge Functions를 Supabase에 배포
+# Secrets: SUPABASE_ACCESS_TOKEN (supabase.com > Account > Access Tokens), SUPABASE_DB_PASSWORD (프로젝트 DB 비밀번호)
+name: deploy-supabase
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/**']
+  workflow_dispatch:
+env:
+  SUPABASE_PROJECT_REF: mxxzmqkcbcelivgwxvgu
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Check secrets
+        id: s
+        env:
+          T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: echo "ok=$([ -n "$T" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - name: Link, push migrations, deploy functions
+        if: steps.s.outputs.ok == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          supabase link --project-ref "$SUPABASE_PROJECT_REF" -p "$SUPABASE_DB_PASSWORD"
+          supabase db push -p "$SUPABASE_DB_PASSWORD"
+          supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF"

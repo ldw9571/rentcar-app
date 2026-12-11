@@ -248,4 +248,15 @@ select ops.mark_purged('contract_documents', :'did');
 select t.ok((select file_path is null and sha256 = 'abc123' and purged_at is not null from public.contract_documents where id = :'did'), '영구 삭제: 경로 비우고 해시는 남김');
 select t.fails('delete from public.audit_logs', 'append-only', '감사 로그 삭제 불가');
 
+-- 기기 토큰: 본인 것만
+select set_config('request.jwt.claims', '{"sub":"40000000-0000-0000-0000-000000000001","role":"authenticated"}', false);
+set role authenticated;
+select public.register_device_token('tok-1', 'android');
+select t.ok((select count(*) from public.device_tokens) = 1, '기기 토큰 등록');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"40000000-0000-0000-0000-000000000002","role":"authenticated"}', false);
+set role authenticated;
+select t.ok((select count(*) from public.device_tokens) = 0, '남의 기기 토큰 안 보임');
+reset role;
+
 \echo ALL TESTS PASSED

@@ -23,3 +23,10 @@ enable_confirmations = false
 # 최고마스터 2단계 인증 (무료)
 enroll_enabled = true
 verify_enabled = true
+
+# 예약 작업·DB 웹훅이 부르는 함수는 사용자 JWT 대신 x-cron-secret 헤더로 확인
+[functions.purge-documents]
+verify_jwt = false
+
+[functions.notify]
+verify_jwt = false
