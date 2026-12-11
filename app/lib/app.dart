@@ -41,7 +41,7 @@ class RentcarApp extends StatelessWidget {
         path: '/',
         builder: (_, _) => RoleGate(flavor: flavor),
       ),
-      if (flavor == AppFlavor.mobile) ...[
+      if (flavor != AppFlavor.superadmin) ...[
         GoRoute(path: '/signup', builder: (_, _) => const SignupPage()),
         // 판매자 초대 링크: https://<도메인>/invite/<code> → 앱 딥링크
         GoRoute(
@@ -91,10 +91,8 @@ class RoleGate extends ConsumerWidget {
     if (session == null) {
       return switch (flavor) {
         AppFlavor.mobile => const LoginPage(),
-        AppFlavor.master => const LoginPage(
-          title: '마스터 콘솔',
-          allowSignup: false,
-        ),
+        // 마스터는 최고마스터가 준 초대코드로 여기서 가입
+        AppFlavor.master => const LoginPage(title: '마스터 콘솔'),
         AppFlavor.superadmin => const LoginPage(
           title: '운영 콘솔',
           allowSignup: false,
