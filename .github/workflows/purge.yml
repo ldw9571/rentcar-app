@@ -1,0 +1,18 @@
+# 매일 04:00 KST: 보관 기간이 지난 서류·사진 파일 영구 삭제
+# Secrets: CRON_SECRET (Supabase Edge Function 시크릿 CRON_SECRET과 같은 값)
+name: purge-documents
+on:
+  schedule:
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call purge-documents
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET not set"; exit 0; fi
+          curl -fsS -X POST "https://mxxzmqkcbcelivgwxvgu.supabase.co/functions/v1/purge-documents" \
+            -H "x-cron-secret: $CRON_SECRET" -H "Content-Type: application/json" -d '{}'
