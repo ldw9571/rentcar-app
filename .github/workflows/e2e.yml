@@ -1,0 +1,33 @@
+# 실제 Supabase 서버 대상 처음부터 끝까지 흐름 점검 (수동 실행)
+# Actions > e2e-smoke > Run workflow
+# "자동 점검" 조직에 테스트 계정·차량·계약이 쌓입니다 (실제 고객 화면에는 판매 완료라 안 보임)
+name: e2e-smoke
+on:
+  workflow_dispatch:
+env:
+  SUPABASE_PROJECT_REF: mxxzmqkcbcelivgwxvgu
+  SUPABASE_URL: https://mxxzmqkcbcelivgwxvgu.supabase.co
+  SUPABASE_KEY: sb_publishable_4fXvOk2sYDVZ9xhGVit4tQ_DWHfw0Lj
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: 점검용 조직과 마스터 초대코드 준비
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          code="E2E-$(date +%s)-$RANDOM"
+          psql "host=aws-0-ap-northeast-2.pooler.supabase.com port=5432 dbname=postgres user=postgres.${SUPABASE_PROJECT_REF} sslmode=require" \
+            -v ON_ERROR_STOP=1 -q <<SQL
+          insert into public.organizations(name, can_invite_sellers)
+            select '자동 점검', true where not exists (select 1 from public.organizations where name = '자동 점검');
+          insert into public.invitations(kind, code, org_id)
+            select 'master', '${code}', id from public.organizations where name = '자동 점검';
+          SQL
+          echo "MASTER_CODE=${code}" >> "$GITHUB_ENV"
+      - name: 흐름 점검
+        run: deno run --allow-net --allow-env e2e/smoke.ts
