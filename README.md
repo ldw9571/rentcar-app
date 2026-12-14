@@ -47,6 +47,25 @@
    - 최고마스터 웹에서 처음 로그인 후 OTP(TOTP) 등록
 6. GitHub 저장소 Secrets: `SUPABASE_URL`, `SUPABASE_KEY`(Publishable key), `SUPABASE_DB_URL`(백업용)
 
+## Edge Functions (`supabase/functions`)
+
+| 함수 | 호출 | 하는 일 |
+|---|---|---|
+| `send-documents` | 판매자 | 보관함 서류를 계약 서류로 복사, SHA-256 기록, 고객에게 전달 |
+| `upload-signed` | 고객 | 서명본 사진·PDF(장당 500KB, 최대 5장)를 PDF 하나로 묶어 저장, 계약 signed_uploaded |
+| `purge-documents` | 예약 작업 / 최고마스터 | 보관 기간 지난 파일 Storage에서 삭제, "지금 영구 삭제" |
+| `report-export` | MASTER·SELLER | can_download 확인 후 CSV, 감사 로그 |
+| `notify` | DB 웹훅 | notifications INSERT → FCM 푸시 |
+| `admin` | 최고마스터 | 현황, 조직·계정·역할 전환, 카테고리, 구분값, 보관 기간, 공개 설정, 가입 정책, 수수료·정산, 감사 로그, 삭제 서류 복구 |
+
+Edge Function 시크릿(Project Settings > Edge Functions > Secrets): `CRON_SECRET`(임의의 긴 문자열), `FCM_SERVICE_ACCOUNT`(푸시 쓸 때).
+`SUPABASE_URL`, `SUPABASE_DB_URL`, 키 값들은 Supabase가 자동으로 넣어 줍니다.
+
+## 자동 배포 (선택)
+
+GitHub 저장소 Secrets에 `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`를 넣으면 main에 합칠 때마다
+`deploy-supabase` 워크플로가 마이그레이션과 Edge Functions를 배포합니다. `CRON_SECRET`도 넣으면 매일 04:00 KST에 자동 영구 삭제가 돕니다.
+
 ## 실행
 
 ```bash
@@ -59,5 +78,5 @@ flutter build web -t lib/main_super.dart    # 최고마스터 웹
 ## 테스트
 
 ```bash
-PGHOST=localhost PGUSER=postgres bash scripts/test_db.sh   # 마이그레이션 + 흐름·RLS 테스트 (71개 항목)
+PGHOST=localhost PGUSER=postgres bash scripts/test_db.sh   # 마이그레이션 + 흐름·RLS 테스트 (73개 항목)
 ```

@@ -1,0 +1,30 @@
+# 무료 플랜에는 자동 백업이 없어 매주 DB를 덤프해 Actions 아티팩트(비공개, 90일)로 보관합니다.
+# Secrets: SUPABASE_DB_URL (Project Settings > Database > Connection string, Session pooler URI)
+name: weekly-db-backup
+on:
+  schedule:
+    - cron: '0 18 * * 0'   # 월요일 03:00 KST
+  workflow_dispatch:
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install pg_dump 17
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+      - name: Dump
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$DB_URL" ]; then echo "SUPABASE_DB_URL secret not set"; exit 0; fi
+          /usr/lib/postgresql/17/bin/pg_dump "$DB_URL" --no-owner --no-privileges \
+            --schema=public --schema=ops --schema=app -Fc -f backup.dump
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: backup.dump
+          retention-days: 90
+          if-no-files-found: ignore
