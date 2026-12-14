@@ -96,6 +96,7 @@ class RoleGate extends ConsumerWidget {
         AppFlavor.superadmin => const LoginPage(
           title: '운영 콘솔',
           allowSignup: false,
+          emailLogin: true,
         ),
       };
     }

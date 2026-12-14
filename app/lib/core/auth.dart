@@ -58,8 +58,12 @@ class AuthService {
   static String phoneToEmail(String phone) =>
       '${normalizePhone(phone)}@${AppConfig.phoneEmailDomain}';
 
-  static Future<void> signIn(String phone, String password) => sb.auth
-      .signInWithPassword(email: phoneToEmail(phone), password: password);
+  /// 휴대폰 번호 또는 이메일(최고마스터)로 로그인
+  static Future<void> signIn(String id, String password) =>
+      sb.auth.signInWithPassword(
+        email: id.contains('@') ? id.trim() : phoneToEmail(id),
+        password: password,
+      );
 
   /// 가입. 초대코드가 있으면 서버 트리거가 역할·조직을 배정합니다.
   static Future<void> signUp({
