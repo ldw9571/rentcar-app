@@ -39,10 +39,15 @@
    npx supabase db push        # supabase/migrations 적용
    ```
 5. 최고마스터 계정 만들기 (SQL Editor, 한 번만)
-   - Authentication > Users > Add user로 이메일/비밀번호 계정을 만든 뒤
+   - 먼저 SQL Editor에서 이메일을 허용 목록에 넣습니다 (앱 가입 규칙인 휴대폰 확인을 이 계정만 건너뜀)
+   ```sql
+   insert into ops.super_signup_allow(email) values ('<운영자 이메일>');
+   ```
+   - Authentication > Users > Add user로 이메일/비밀번호 계정을 만든 뒤 (Auto Confirm 켬)
    ```sql
    update auth.users set raw_app_meta_data = raw_app_meta_data || '{"is_super":true}' where email = '<운영자 이메일>';
    insert into ops.super_admins(user_id) select id from auth.users where email = '<운영자 이메일>';
+   delete from ops.super_signup_allow;
    ```
    - 최고마스터 웹에서 처음 로그인 후 OTP(TOTP) 등록
 6. GitHub 저장소 Secrets: `SUPABASE_URL`, `SUPABASE_KEY`(Publishable key), `SUPABASE_DB_URL`(백업용)
