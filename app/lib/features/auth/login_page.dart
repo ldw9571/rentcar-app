@@ -5,9 +5,17 @@ import '../../core/auth.dart';
 import '../../core/theme.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key, this.title = '장기렌트', this.allowSignup = true});
+  const LoginPage({
+    super.key,
+    this.title = '장기렌트',
+    this.allowSignup = true,
+    this.emailLogin = false,
+  });
   final String title;
   final bool allowSignup;
+
+  /// 최고마스터는 이메일 계정으로 로그인
+  final bool emailLogin;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -52,18 +60,28 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  '휴대폰 번호와 비밀번호로 로그인하세요',
-                  style: TextStyle(color: AppColors.textMuted),
+                Text(
+                  widget.emailLogin
+                      ? '이메일과 비밀번호로 로그인하세요'
+                      : '휴대폰 번호와 비밀번호로 로그인하세요',
+                  style: const TextStyle(color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 28),
                 TextField(
                   controller: _phone,
-                  keyboardType: TextInputType.phone,
-                  autofillHints: const [AutofillHints.telephoneNumber],
-                  decoration: const InputDecoration(
-                    labelText: '휴대폰 번호',
-                    hintText: '010-0000-0000',
+                  keyboardType: widget.emailLogin
+                      ? TextInputType.emailAddress
+                      : TextInputType.phone,
+                  autofillHints: [
+                    widget.emailLogin
+                        ? AutofillHints.email
+                        : AutofillHints.telephoneNumber,
+                  ],
+                  decoration: InputDecoration(
+                    labelText: widget.emailLogin ? '이메일' : '휴대폰 번호',
+                    hintText: widget.emailLogin
+                        ? 'name@example.com'
+                        : '010-0000-0000',
                   ),
                 ),
                 const SizedBox(height: 12),
