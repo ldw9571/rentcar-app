@@ -16,7 +16,7 @@ minimum_password_length = 8
 
 [auth.email]
 # 휴대폰 번호를 {번호}@phone.carrent.local 형식 이메일로 쓰므로 확인 메일을 보내지 않음
-enable_signup = true
+enabled = true
 enable_confirmations = false
 
 [auth.mfa.totp]
