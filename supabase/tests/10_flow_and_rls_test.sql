@@ -259,4 +259,12 @@ set role authenticated;
 select t.ok((select count(*) from public.device_tokens) = 0, '남의 기기 토큰 안 보임');
 reset role;
 
+-- 대시보드로 만드는 최고마스터 계정: 허용 목록에 있으면 휴대폰 없이 생성, 프로필 없음
+reset role;
+select set_config('request.jwt.claims', '', false);
+select t.fails($$insert into auth.users(email) values ('owner@example.com')$$, 'PHONE_REQUIRED', '허용 목록 밖 이메일 계정은 휴대폰 필요');
+insert into ops.super_signup_allow(email) values ('Owner@Example.com');
+insert into auth.users(email) values ('owner@example.com');
+select t.ok((select count(*) from public.profiles p join auth.users u on u.id = p.user_id where u.email = 'owner@example.com') = 0, '허용 목록 계정은 프로필 없이 생성');
+
 \echo ALL TESTS PASSED
