@@ -232,11 +232,11 @@ async function uploadSigned(label: string) {
   ok(r.status === 200 && r.body.upload_id, `upload-signed 함수: ${label} (HTTP ${r.status} ${r.body.error ?? ""})`);
   return r.body.upload_id as string;
 }
-const up1 = await uploadSigned("1차");
+const up1 = await uploadSigned("first");
 
 step("9. 판매자 반려 → 재업로드 → 승인 → 계약 확정");
 must(await seller.rpc("signed_upload_review", { p_upload_id: up1, p_accept: false, p_reason: "서명란 누락(점검)" }), "1차 반려");
-const up2 = await uploadSigned("2차");
+const up2 = await uploadSigned("second");
 {
   const { error } = await seller.rpc("contract_verify", { p_contract_id: cid });
   ok(error, "서명본 승인 전 확정 차단");
