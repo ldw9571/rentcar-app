@@ -59,7 +59,17 @@ export function adminClient(): SupabaseClient {
 /** ops 스키마는 API에 노출되지 않으므로 직접 DB 연결로만 다룸 */
 let _sql: ReturnType<typeof postgres> | null = null;
 export function sql() {
-  if (!_sql) _sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 1, prepare: false });
+  if (!_sql) {
+    _sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, {
+      max: 1,
+      prepare: false,
+      // count(*)(bigint)와 sum(numeric)을 문자열이 아닌 숫자로 돌려줌 (앱이 숫자로 읽음)
+      types: {
+        int8: { to: 20, from: [20], serialize: (x: number) => String(x), parse: (x: string) => Number(x) },
+        numeric: { to: 1700, from: [1700], serialize: (x: number) => String(x), parse: (x: string) => Number(x) },
+      },
+    });
+  }
   return _sql;
 }
 

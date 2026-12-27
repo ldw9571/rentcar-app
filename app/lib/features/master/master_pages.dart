@@ -175,7 +175,9 @@ class MasterSellersPage extends StatelessWidget {
     load: () async => List<Map<String, dynamic>>.from(
       await sb
           .from('profiles')
-          .select('user_id,name,phone,status,preset,team_id,teams(name)')
+          .select(
+            'user_id,name,phone,status,preset,team_id,teams!profiles_team_id_fkey(name)',
+          )
           .eq('role', 'seller')
           .order('name'),
     ),
