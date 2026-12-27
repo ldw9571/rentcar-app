@@ -235,7 +235,7 @@ const actions: Record<string, Handler> = {
     where (${(p.table as string) ?? null}::text is null or target_table = ${(p.table as string) ?? null})
       and (${(p.target_id as string) ?? null}::uuid is null or target_id = ${(p.target_id as string) ?? null})
       and (${(p.org_id as string) ?? null}::uuid is null or org_id = ${(p.org_id as string) ?? null})
-      and (${(p.action as string) ?? null}::text is null or action = ${(p.action as string) ?? null})
+      and (${(p.log_action as string) ?? null}::text is null or action = ${(p.log_action as string) ?? null})
       and created_at >= coalesce(${(p.from as string) ?? null}::timestamptz, '-infinity')
       and created_at <= coalesce(${(p.to as string) ?? null}::timestamptz, 'infinity')
     order by created_at desc limit ${Math.min(Number(p.limit ?? 200), 1000)}`,
