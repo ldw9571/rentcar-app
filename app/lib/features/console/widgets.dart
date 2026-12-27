@@ -36,7 +36,28 @@ class _LoaderState<T> extends State<Loader<T>> {
         );
       }
       if (!s.hasData) return const Center(child: CircularProgressIndicator());
-      return widget.builder(context, s.data as T, _reload);
+      try {
+        return widget.builder(context, s.data as T, _reload);
+      } catch (e) {
+        // 회색 화면 대신 원인과 다시 시도 버튼을 보여 줌
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('화면을 그리는 중 오류가 났습니다'),
+              const SizedBox(height: 6),
+              SelectableText(
+                '$e',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textMuted,
+                ),
+              ),
+              TextButton(onPressed: _reload, child: const Text('다시 시도')),
+            ],
+          ),
+        );
+      }
     },
   );
 }

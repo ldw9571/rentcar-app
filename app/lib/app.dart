@@ -22,10 +22,27 @@ enum AppFlavor { mobile, master, superadmin }
 
 Future<void> bootstrap(AppFlavor flavor) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // 릴리스 빌드의 회색 오류 화면 대신 오류 내용을 보여 줌 (원인 파악용)
+  ErrorWidget.builder = (details) => Material(
+    color: Colors.white,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: SelectableText(
+        '화면 오류: ${details.exceptionAsString()}',
+        style: const TextStyle(color: Colors.red, fontSize: 12),
+      ),
+    ),
+  );
   if (AppConfig.isConfigured) {
     await Supabase.initialize(
       url: AppConfig.supabaseUrl,
       publishableKey: AppConfig.supabaseKey,
+      // 마스터 웹과 최고마스터 웹이 같은 주소(github.io)를 써도 로그인이 섞이지 않게 저장 키를 나눔
+      authOptions: FlutterAuthClientOptions(
+        localStorage: SharedPreferencesLocalStorage(
+          persistSessionKey: 'sb-rentcar-${flavor.name}-auth-token',
+        ),
+      ),
     );
   }
   runApp(ProviderScope(child: RentcarApp(flavor: flavor)));
